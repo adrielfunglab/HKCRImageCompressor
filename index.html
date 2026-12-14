@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Image Compression Tool</title>
+  <meta name="description" content="Compress a photo to a target file size and download it with the HKCR naming format. Runs entirely in your browser.">
+  <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f17" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M18 42V22h12a7 7 0 0 1 0 14h-6l10 6' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <p class="eyebrow">HKCR image converter</p>
+      <h1>Image Compression Tool</h1>
+      <p class="lede">
+        Drop a photo, choose a target size, and download it with the right file name.
+        Everything happens on your device &mdash; nothing is uploaded.
+      </p>
+    </header>
+
+    <main>
+      <section class="card" aria-label="Choose an image">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+            <circle cx="8.5" cy="8.5" r="1.6"></circle>
+            <path d="m21 15-4.5-4.5L7 20"></path>
+          </svg>
+          <span class="dz-title">Choose an image or drop it here</span>
+          <span class="dz-hint">JPG or PNG &middot; compressed in your browser</span>
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="sr-only">
+        </label>
+
+        <div id="fileInfo" class="file-info" hidden>
+          <img id="preview" class="preview" alt="Preview of the selected image">
+          <div class="file-meta">
+            <p id="fileName" class="file-name"></p>
+            <p id="fileDims" class="muted"></p>
+          </div>
+          <div class="file-actions">
+            <button type="button" id="changeBtn" class="btn btn-ghost">Replace</button>
+            <button type="button" id="clearBtn" class="btn btn-ghost">Remove</button>
+          </div>
+        </div>
+
+        <p id="errorMsg" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="settingsCard" class="card" hidden aria-label="Compression settings">
+        <div class="field-head">
+          <label for="target">Target maximum size</label>
+          <output id="targetOut" class="target-out" for="target">0.9 MB</output>
+        </div>
+        <input type="range" id="target" min="0.1" max="5" step="0.1" value="0.9" aria-describedby="targetHint">
+        <p id="targetHint" class="hint">The compressor keeps the highest JPEG quality that still fits under this size.</p>
+
+        <div class="divider" role="presentation"></div>
+
+        <fieldset class="naming">
+          <legend>File name</legend>
+
+          <div class="segmented">
+            <input type="radio" name="naming" id="modePreset" value="preset" checked>
+            <label for="modePreset">Preset</label>
+            <input type="radio" name="naming" id="modeCustom" value="custom">
+            <label for="modeCustom">Custom</label>
+          </div>
+
+          <div id="presetFields" class="grid-3">
+            <label class="field">
+              <span>Name (HKCR format)</span>
+              <input id="preInput" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Document code</span>
+              <input id="docInput" type="text" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>Class code</span>
+              <input id="sufInput" type="text" placeholder="e.g. 1A" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+
+          <label id="customField" class="field" hidden>
+            <span>Filename</span>
+            <input id="customInput" type="text" autocomplete="off" spellcheck="false">
+          </label>
+
+          <p class="filename-line">Output: <code id="filenamePreview">&mdash;</code></p>
+        </fieldset>
+      </section>
+
+      <section id="resultCard" class="card" hidden aria-label="Compression result">
+        <div class="stats">
+          <div class="stat"><span>Original</span><strong id="statOriginal">&mdash;</strong></div>
+          <div class="stat"><span>Compressed</span><strong id="statCompressed">&mdash;</strong></div>
+        </div>
+
+        <p id="resultNote" class="note" hidden></p>
+
+        <a id="downloadBtn" class="btn btn-primary btn-block" download aria-disabled="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M12 15V3"></path>
+          </svg>
+          Download compressed image
+        </a>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Your images never leave your device. Made for HKCR document photos.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
